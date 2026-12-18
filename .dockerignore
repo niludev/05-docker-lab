@@ -1,0 +1,8 @@
+.env
+.env.*
+.venv/
+.git/
+**/__pycache__/
+dist/
+.pytest_cache/
+build/
