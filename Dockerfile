@@ -1,16 +1,26 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS builder
+
+WORKDIR /app
+
+COPY . .
+
+RUN pip wheel --no-deps --wheel-dir /wheels .
+
+FROM python:3.12-slim AS runtime
 
 RUN useradd --system --no-create-home --shell /usr/sbin/nologin appsvc
 
 WORKDIR /app
 
+COPY --from=builder /wheels /wheels
+
 COPY requirements.lock .
 
-RUN pip install -r requirements.lock
+RUN pip install -c requirements.lock /wheels/*.whl
 
-COPY . .
+COPY alembic.ini .
 
-RUN pip install .
+COPY migrations ./migrations
 
 USER appsvc
 
